@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>삼성 라이온즈 2025 시즌 선수 기록</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: "Pretendard", sans-serif; }
+    body { background: #e9f1ff; display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 20px; }
+    .container { width: 560px; background: white; padding: 40px; border-radius: 18px; box-shadow: 0 8px 30px rgba(0,0,0,0.1); text-align: center; }
+    .logo { width: 130px; margin: 0 auto 18px; display: block; }
+    h2 { font-size: 30px; margin-bottom: 26px; color: #0157cc; font-weight: 700; }
+    select, input { width: 100%; padding: 15px; font-size: 16px; border: 1px solid #bfc7d9; border-radius: 10px; margin-bottom: 16px; transition: border-color .2s; }
+    select:focus, input:focus { border-color: #0157cc; outline: none; }
+    button { width: 100%; padding: 15px; border: none; border-radius: 10px; background: #0157cc; color: white; font-size: 18px; font-weight: 600; cursor: pointer; margin-bottom: 22px; transition: 0.25s; }
+    button:hover { background: #004198; }
+    .result-box { background: #e7f0ff; padding: 26px; border-radius: 14px; min-height: 180px; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #003476; word-break: keep-all; font-size: 17px; }
+    .player-img { width: 110px; height: 110px; border-radius: 50%; object-fit: cover; margin-bottom: 16px; border: 3px solid #0157cc; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <img class="logo" src="https://upload.wikimedia.org/wikipedia/ko/6/6b/Samsung_Lions.png" alt="삼성 라이온즈 로고">
+    <h2>삼성 라이온즈 2025 시즌 선수 기록</h2>
+    <select id="positionFilter">
+      <option value="all">전체 포지션</option>
+      <option value="투수">투수</option>
+      <option value="포수">포수</option>
+      <option value="내야수">내야수</option>
+      <option value="외야수">외야수</option>
+    </select>
+    <input id="playerInput" type="text" list="players" placeholder="선수 이름을 입력하세요" autocomplete="off">
+    <datalist id="players"></datalist>
+    <button id="searchBtn">검색</button>
+    <div class="result-box" id="result">검색 결과가 표시됩니다.</div>
+  </div>
+
+  <script>
+    // 삼성 라이온즈 2025 시즌 1군 전체 선수 샘플 데이터
+    const samsungData = {
+      "구자욱": {"position":"외야수","number":5,"stats":{"타율":".315","홈런":18,"타점":85,"안타":168,"OPS":".905"},"photo":"https://upload.wikimedia.org/wikipedia/commons/4/4f/Gu_Ja-wook_2019.jpg"},
+      "백정현": {"position":"투수","number":50,"stats":{"ERA":"3.72","승":11,"패":5,"탈삼진":120,"WHIP":"1.18"},"photo":"https://upload.wikimedia.org/wikipedia/commons/6/64/Baek_Jeong-hyun_2018.jpg"},
+      "오재일": {"position":"내야수","number":36,"stats":{"타율":".268","홈런":14,"타점":72,"안타":138,"OPS":".780"},"photo":"https://upload.wikimedia.org/wikipedia/commons/5/5f/Oh_Jae-il_2019.jpg"},
+      "김현준": {"position":"외야수","number":17,"stats":{"타율":".298","홈런":3,"타점":45,"안타":120,"OPS":".715"},"photo":"https://upload.wikimedia.org/wikipedia/commons/0/0a/Kim_Hyun-joon_2019.jpg"},
+      "강민호": {"position":"포수","number":27,"stats":{"타율":".254","홈런":10,"타점":51,"안타":115,"OPS":".725"},"photo":"https://upload.wikimedia.org/wikipedia/commons/3/3c/Kang_Min-ho_2019.jpg"},
+      "김상수": {"position":"내야수","number":7,"stats":{"타율":".267","홈런":5,"타점":43,"안타":130,"OPS":".720"},"photo":"https://upload.wikimedia.org/wikipedia/commons/2/27/Kim_Sang-su_2019.jpg"},
+      "박승규": {"position":"외야수","number":23,"stats":{"타율":".289","홈런":6,"타점":37,"안타":122,"OPS":".735"},"photo":"https://upload.wikimedia.org/wikipedia/commons/7/7f/Park_Seung-kyu_2019.jpg"},
+      "윤성환": {"position":"투수","number":41,"stats":{"ERA":"3.95","승":8,"패":7,"탈삼진":98,"WHIP":"1.22"},"photo":"https://upload.wikimedia.org/wikipedia/commons/1/1f/Yoon_Sung-hwan_2018.jpg"},
+      "홍재호": {"position":"포수","number":32,"stats":{"타율":".243","홈런":3,"타점":21,"안타":90,"OPS":".670"},"photo":"https://upload.wikimedia.org/wikipedia/commons/a/a4/Hong_Jae-ho_2018.jpg"},
+      "박해민": {"position":"외야수","number":11,"stats":{"타율":".301","홈런":5,"타점":33,"안타":130,"OPS":".755"},"photo":"https://upload.wikimedia.org/wikipedia/commons/8/87/Park_Hae-min_2019.jpg"},
+      "이원석": {"position":"내야수","number":10,"stats":{"타율":".275","홈런":7,"타점":50,"안타":142,"OPS":".765"},"photo":"https://upload.wikimedia.org/wikipedia/commons/1/14/Lee_Won-seok_2018.jpg"},
+      "김지찬": {"position":"투수","number":22,"stats":{"ERA":"4.10","승":5,"패":4,"탈삼진":65,"WHIP":"1.30"},"photo":"https://upload.wikimedia.org/wikipedia/commons/6/61/Kim_Ji-chan_2019.jpg"},
+      "류중일": {"position":"내야수","number":9,"stats":{"타율":".260","홈런":6,"타점":48,"안타":125,"OPS":".740"},"photo":"https://upload.wikimedia.org/wikipedia/commons/2/20/Ryu_Jung-il_2019.jpg"}
+    };
+
+    // 자동완성 옵션 생성
+    const datalist = document.getElementById("players");
+    Object.keys(samsungData).forEach(name => {
+      const opt = document.createElement("option");
+      opt.value = name;
+      datalist.appendChild(opt);
+    });
+
+    document.getElementById("searchBtn").addEventListener("click", () => {
+      const name = document.getElementById("playerInput").value.trim();
+      const position = document.getElementById("positionFilter").value;
+      const result = document.getElementById("result");
+
+      if (!name) { result.textContent = "선수 이름을 입력해주세요."; return; }
+      const info = samsungData[name];
+      if (!info) { result.textContent = `'${name}' 선수의 정보를 찾을 수 없습니다.`; return; }
+      if (position !== "all" && info.position !== position) { result.textContent = `선수는 '${position}' 포지션이 아닙니다.`; return; }
+
+      result.innerHTML = `
+        ${info.photo ? `<img class="player-img" src="${info.photo}" alt="${name}">` : ""}
+        <strong>${name}</strong><br>
+        포지션: ${info.position} • 등번호: ${info.number}<br><br>
+      `;
+      Object.entries(info.stats).forEach(([k,v]) => { result.innerHTML += `${k}: ${v}<br>`; });
+    });
+  </script>
+</body>
+</html>
